@@ -1,0 +1,39 @@
+name: Verify TaoGuard
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            sdk/package-lock.json
+      - run: npm ci --prefix sdk
+      - run: npm run build --prefix sdk
+      - run: npm test --prefix sdk
+      - name: Verify browser uses the exact SDK build
+        run: cmp sdk/dist/index.js app/vendor/taoguard.js
+      - name: Set up pinned Lean toolchain
+        shell: bash
+        run: |
+          if ! command -v elan >/dev/null; then
+            curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+            export PATH="$HOME/.elan/bin:$PATH"
+            echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          fi
+          elan toolchain install "$(cat lean-toolchain)"
+      - name: Check Lean proofs, axioms, and SDK parity
+        run: scripts/verify-lean.sh
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser

@@ -1,0 +1,11 @@
+{
+  "name": "taoguard-repository",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "sync:app": "npm run build --prefix sdk && cp sdk/dist/index.js app/vendor/taoguard.js",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": { "@playwright/test": "1.57.0" }
+}

@@ -1,0 +1,7 @@
+node_modules/
+sdk/dist/
+*.olean
+*.ilean
+.lean-cache/
+playwright-report/
+test-results/

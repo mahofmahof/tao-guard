@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0e16">
+  <meta name="description" content="TaoGuard: an interactive Yuma-inspired consensus audit simulator and Lean 4 evidence explorer.">
+  <title>TaoGuard / Consensus Audit Lab</title>
+  <link rel="icon" href="./src/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#top"><img src="./src/mark.svg" width="34" height="34" alt=""><span>Tao<span class="mint">Guard</span><small> / AUDIT LAB</small></span></a>
+      <nav aria-label="Main"><a href="#simulator">Simulator</a><a href="#evidence">Proofs</a><a href="https://github.com/mahofmahof/tao-guard" class="repo">GitHub ↗</a></nav>
+    </div>
+  </header>
+  <main id="top" class="shell">
+    <section class="hero" aria-labelledby="title">
+      <div class="intro">
+        <p class="eyebrow"><span class="dot"></span> BITTENSOR GLOBAL HACKATHON <span class="slash">/</span> 2026</p>
+        <h1 id="title">Audit the vote.<br><span>Verify the payout.</span></h1>
+        <p class="lede">Can copied votes redirect miner rewards? Simulate a cartel, see what stake-backed clipping can stop, and check the payout down to the last unit.</p>
+        <div class="tags"><span><i class="dot"></i> Local simulation</span><span>Lean 4 evidence</span><span>Exact BigInt math</span></div>
+      </div>
+      <div class="demo panel" aria-labelledby="demo-title">
+        <div class="panel-top"><span class="eyebrow" id="demo-title">JUDGE WALKTHROUGH</span><span class="tag" id="timer">00 / 15s</span></div>
+        <ol class="steps">
+          <li><button data-step="0" aria-current="step"><span>01</span> Copy the vote <b>Attack</b></button></li>
+          <li><button data-step="1"><span>02</span> Cap the outlier <b>Defense</b></button></li>
+          <li><button data-step="2"><span>03</span> Flag the pattern <b>Detection</b></button></li>
+          <li><button data-step="3"><span>04</span> Balance the ledger <b>Proof</b></button></li>
+        </ol>
+        <div class="demo-actions"><button class="primary" id="run"><span aria-hidden="true">▶</span> Run 15s Judge Demo</button><button id="pause" hidden>Pause</button></div>
+        <div class="progress" aria-hidden="true"><div id="progress-fill"></div></div>
+      </div>
+    </section>
+
+    <section class="readout" aria-label="Walkthrough narration">
+      <span class="tag stage-tag" id="stage-tag">01 / ATTACK</span>
+      <p id="narration" aria-live="polite" aria-atomic="true">A minority cartel copies its votes. How much does the outlier gain before clipping?</p>
+    </section>
+
+    <section id="simulator" aria-labelledby="sim-title">
+      <div class="section-head"><div><p class="eyebrow">01 / EXPERIMENT</p><h2 id="sim-title">Subnet Simulator</h2></div><button class="outline" id="reset">Reset scenario</button></div>
+      <div class="metrics">
+        <article class="panel metric"><span class="eyebrow">OUTLIER / NAIVE</span><strong id="naive" class="warm">—</strong><p>Relay-X score before clipping</p></article>
+        <article class="panel metric"><span class="eyebrow">OUTLIER / CLIPPED</span><strong id="clipped" class="mint">—</strong><p id="delta">Relay-X score after clipping</p></article>
+        <article class="panel metric" id="signal-card"><span class="eyebrow">AUDIT SIGNAL</span><strong id="audit-signal">—</strong><p id="audit-detail">Heuristic alerts</p></article>
+      </div>
+      <div class="sim-grid">
+        <article class="panel chart-panel">
+          <div class="panel-top chart-heading"><div><h3>Per-miner scores</h3><p>Stake-weighted normalized votes, before payout.</p></div><span class="tag">FIXED POINT</span></div>
+          <div class="legend"><span><i class="swatch raw"></i> Naive</span><span><i class="swatch safe"></i> κ-clipped</span><span><i class="swatch cap"></i> κ cap</span></div>
+          <div id="chart" role="group" aria-label="Comparison of naive scores, clipped scores and caps for each miner"></div>
+          <div class="chart-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+          <div class="chart-foot"><span class="dot"></span> Relay-X is the cartel's chosen outlier.</div>
+        </article>
+        <aside class="panel controls" aria-labelledby="controls-title">
+          <div class="panel-top"><div><h3 id="controls-title">Scenario controls</h3><p>Adjust the simulated voting round.</p></div><span class="tag">LIVE</span></div>
+          <div class="control"><label for="validators">Validators</label><output id="validators-value" for="validators">9</output><input id="validators" type="range" min="4" max="18" value="9"></div>
+          <div class="control"><label for="cartel">Cartel stake</label><output id="cartel-value" for="cartel">35%</output><input id="cartel" type="range" min="0" max="80" value="35"></div>
+          <div class="control"><label for="kappa">κ support required</label><output id="kappa-value" for="kappa">50%</output><input id="kappa" type="range" min="5" max="100" value="50"></div>
+          <div class="control"><label for="similarity">Copy similarity threshold</label><output id="similarity-value" for="similarity">98%</output><input id="similarity" type="range" min="70" max="100" value="98"></div>
+          <p class="hint" id="stake-hint">Try lifting cartel stake above κ to see where the defense stops working.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="evidence" aria-labelledby="evidence-title">
+      <div class="section-head"><div><p class="eyebrow">02 / EVIDENCE</p><h2 id="evidence-title">Audit evidence</h2></div><button class="outline" id="export">Export audit JSON ↓</button></div>
+      <div class="evidence-grid">
+        <article class="panel evidence" id="detector-panel"><div class="panel-top"><h3>Pattern detector</h3><span class="tag alert" id="alert">—</span></div><p id="cluster-detail">—</p><p class="hint">A shared vote is evidence to inspect, not proof of shared identity. Cartel candidates need ≥20% of stake and a ≥20-point gap from the outsider median.</p></article>
+        <article class="panel evidence" id="ledger-panel"><div class="panel-top"><h3>Emission ledger</h3><span class="tag mint" id="conservation">—</span></div>
+          <dl id="ledger"><div><dt>Miner</dt><dd id="miner">—</dd></div><div><dt>Validator</dt><dd id="validator">—</dd></div><div><dt>Dust</dt><dd id="dust">—</dd></div><div><dt>Total</dt><dd id="total">—</dd></div></dl>
+          <p><code>miner + validator + dust = total</code></p>
+          <a class="proof-link" href="https://github.com/mahofmahof/tao-guard/blob/main/lean/TaoGuard.lean">Read the Lean 4 theorem ↗</a>
+        </article>
+      </div>
+    </section>
+    <noscript><p>Enable JavaScript to run this local simulator. The SDK and proofs are available in the repository.</p></noscript>
+    <footer><span>TaoGuard · MIT · 2026</span><span>Yuma-inspired audit model · no chain connection or deployment</span></footer>
+  </main>
+</body>
+</html>
